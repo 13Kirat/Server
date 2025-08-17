@@ -2,7 +2,9 @@ const Task = require('../models/Task');
 
 exports.createTask = async (req, res) => {
   const { title, assignedTo } = req.body;
-
+  const assignedBy = req.user.id;
+  // console.log(req.body)
+  // console.log(title, assignedTo, assignedBy)
   // Extract uploaded images from req.files (Cloudinary URLs)
   // const images = req.files.map((file) => file.path);
 
@@ -10,6 +12,7 @@ exports.createTask = async (req, res) => {
     const newTask = new Task({
       title,
       assignedTo,
+      assignedBy,
       // images, // Store Cloudinary URLs in the database
     });
 
@@ -72,7 +75,9 @@ exports.getTaskById = async (req, res) => {
     const taskId = req.params.id;
 
     // Find the task by ID
-    const task = await Task.findById(taskId).populate('assignedTo', 'email'/*, 'username'*/);
+    const task = await Task.findById(taskId)
+      .populate('assignedTo', 'email')
+      .populate('assignedBy', 'email');
 
     if (!task) {
       return res.status(404).json({ msg: 'Task not found' });
@@ -94,7 +99,9 @@ exports.getAllTasks = async (req, res) => {
     }
 
     // Fetch all tasks
-    const tasks = await Task.find().populate('assignedTo', 'email' /*,'username'*/);
+    const tasks = await Task.find()
+      .populate('assignedTo', 'email')
+      .populate('assignedBy', 'email');
     res.json(tasks);
   } catch (error) {
     console.error('Error fetching tasks:', error.message);

@@ -15,6 +15,7 @@ exports.login = async (req, res) => {
     const payload = {
       user: {
         id: user.id,
+        username: user.username,
         isAdmin: user.isAdmin
       }
     };

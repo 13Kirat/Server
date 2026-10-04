@@ -39,7 +39,7 @@ exports.completeTask = async (req, res) => {
     let task = await Task.findById(taskId);
     if (!task) return res.status(404).json({ msg: 'Task not found' });
 
-    if (task.assignedTo.toString() !== req.user.id) {
+    if (task.assignedTo.toString() !== req.user.id && !req.user.isAdmin) {
       return res.status(401).json({ msg: 'Not authorized' });
     }
 
